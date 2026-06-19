@@ -1,0 +1,577 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="true" applyBodyTag="false" docType="html-5.0" title="HFS Contractor Portal">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<style>
+  @font-face{font-family:'Salesforce Sans';font-weight:300;font-style:normal;font-display:swap;
+    src:url('{!URLFOR($Resource.SalesforceSansLight)}') format('truetype');}
+  @font-face{font-family:'Salesforce Sans';font-weight:400;font-style:normal;font-display:swap;
+    src:url('{!URLFOR($Resource.SalesforceSansRegular)}') format('truetype');}
+  @font-face{font-family:'Salesforce Sans';font-weight:700;font-style:normal;font-display:swap;
+    src:url('{!URLFOR($Resource.SalesforceSansBold)}') format('truetype');}
+  :root{
+    --brand:#0176d3; --brand-dark:#014486; --brand-light:#1b96ff; --navy:#032d60;
+    --bg:#f3f3f3; --card:#ffffff; --line:#dddbda; --ink:#080707; --weak:#3e3e3c; --muted:#706e6b;
+    --green:#2e844a; --green-d:#194e31; --orange:#dd7a01;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:'Salesforce Sans','Helvetica Neue',Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .login-logo{height:56px;width:auto;display:block;margin:0 auto 18px;}
+  .topbar img.logo{height:34px;width:auto;display:block;}
+  /* ===================== LOGIN ===================== */
+  .login{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(135deg,#032d60 0%,#0176d3 60%,#1b96ff 100%);
+  }
+  .login-card{
+    background:#fff;width:100%;max-width:400px;border-radius:8px;padding:36px 30px 26px;
+    box-shadow:0 16px 48px rgba(0,0,0,.30);text-align:center;animation:fade .4s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .brandmark{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;}
+  .brandmark .bm-hfs{font-size:36px;}
+  .brandmark .bm-sub{font-size:11px;margin-top:5px;}
+  .login-card h1{font-size:18px;font-weight:700;color:var(--navy);}
+  .login-card .tag{font-size:13px;color:var(--muted);margin:4px 0 22px;}
+  .lf{text-align:left;margin-bottom:14px;}
+  .lf label{display:block;font-size:13px;font-weight:700;color:var(--weak);margin-bottom:5px;}
+  .lf input{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:4px;background:#fff;color:var(--ink);}
+  .lf input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(1,118,211,.6);}
+  .login-btn{width:100%;background:var(--brand);color:#fff;border:none;font-family:inherit;font-size:15px;
+    font-weight:700;padding:12px;border-radius:4px;cursor:pointer;margin-top:6px;}
+  .login-btn:hover{background:var(--brand-dark);}
+  .login-link{display:inline-block;margin-top:16px;color:var(--brand);font-size:13px;text-decoration:none;}
+  .login-link:hover{text-decoration:underline;}
+  .login-foot{margin-top:22px;padding-top:16px;border-top:1px solid #f0f0f0;font-size:11px;color:var(--muted);}
+  /* ===================== APP CHROME ===================== */
+  .app{display:none;padding-bottom:60px;}
+  .app.show{display:block;}
+  .topbar{
+    position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+  }
+  .tb-brand{display:flex;align-items:baseline;gap:8px;}
+  .tb-brand .bm-hfs{font-size:22px;}
+  .tb-brand .bm-sub{font-size:10px;letter-spacing:2px;}
+  .acct-chip{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--weak);font-weight:700;}
+  .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand-light),var(--brand-dark));
+    color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .logout{background:none;border:none;color:var(--brand);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-left:6px;}
+  .logout:hover{text-decoration:underline;}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px;}
+  /* hero */
+  .hero{margin:6px 0 4px;}
+  .welcome{font-size:22px;font-weight:700;color:var(--navy);}
+  .subwelcome{color:var(--muted);font-size:13px;margin-top:2px;font-weight:400;}
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;
+    background:var(--green);color:#fff;border:none;font-family:inherit;
+    font-size:16px;font-weight:700;padding:15px;border-radius:6px;cursor:pointer;
+    box-shadow:0 4px 12px rgba(46,132,74,.30);transition:background .15s ease,transform .08s ease;
+  }
+  .cta:hover{background:var(--green-d);}
+  .cta:active{transform:translateY(1px);}
+  .cta .plus{font-size:20px;line-height:1;}
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+    box-shadow:0 2px 4px rgba(0,0,0,.05);}
+  .metric .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .metric .value{font-size:26px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1;}
+  .metric .value.green{color:var(--green);}
+  .metric .foot{font-size:12px;color:var(--muted);margin-top:6px;}
+  /* content */
+  .content{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    box-shadow:0 2px 4px rgba(0,0,0,.05);}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 11px;border-bottom:1px solid #f0f0f0;}
+  .panel-head h2{font-size:16px;font-weight:700;color:var(--navy);}
+  .panel-head .count{font-size:12px;font-weight:700;color:var(--brand-dark);background:#cfe9fe;
+    padding:3px 10px;border-radius:999px;}
+  .reflist{padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .ref{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;}
+  .ref:hover{border-color:var(--brand-light);box-shadow:0 3px 8px rgba(0,0,0,.06);background:#fbfdff;}
+  .ref .picon{width:42px;height:42px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;
+    justify-content:center;font-size:21px;background:#eaf5fe;}
+  .ref .info{flex:1;min-width:0;}
+  .ref .nm{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ref .meta{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .ref .amt{font-weight:700;font-size:15px;color:var(--ink);text-align:right;white-space:nowrap;}
+  .ref .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+  .ref .chev{color:#c9c7c5;font-size:24px;line-height:1;flex-shrink:0;margin-left:2px;}
+  .badge{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+    padding:4px 9px;border-radius:999px;white-space:nowrap;}
+  .b-submitted{background:#cfe9fe;color:#05628a;}
+  .b-prequal{background:#ede9fe;color:#6d28d9;}
+  .b-docreview{background:#ffedd5;color:#c2410c;}
+  .b-sentlender{background:#fef9c3;color:#a16207;}
+  .b-funded{background:#d1fae5;color:#0b7a3b;}
+  .b-stalled{background:#fee2e2;color:#b91c1c;}
+  /* calculator */
+  .calc{padding:16px 18px 20px;}
+  .calc .pay{text-align:center;background:linear-gradient(135deg,var(--navy),var(--brand-dark));color:#fff;
+    border-radius:8px;padding:18px;margin-bottom:16px;}
+  .calc .pay .lbl{font-size:11px;color:#9fc9f3;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .calc .pay .amt{font-size:38px;font-weight:700;margin-top:4px;line-height:1;}
+  .calc .pay .per{font-size:13px;color:#9fc9f3;}
+  .calc .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--weak);}
+  .calc .row .v{font-weight:700;color:var(--ink);}
+  input[type=range]{width:100%;height:6px;border-radius:999px;-webkit-appearance:none;appearance:none;
+    background:linear-gradient(90deg,var(--brand-light),#dddbda);outline:none;margin:14px 0 4px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+    background:#fff;border:4px solid var(--brand);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;
+    border:4px solid var(--brand);cursor:pointer;}
+  .calc .terms{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;}
+  /* modal (shared) */
+  .overlay{position:fixed;inset:0;background:rgba(8,7,7,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;}
+  .overlay.open{display:flex;}
+  .modal{background:#fff;width:100%;max-width:560px;border-radius:12px 12px 0 0;max-height:92vh;overflow-y:auto;
+    animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+  .modal-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 20px 12px;border-bottom:1px solid var(--line);}
+  .modal-head h3{font-size:18px;font-weight:700;color:var(--navy);}
+  .modal-head p{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .x{border:none;background:#f3f3f3;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--weak);}
+  .form{padding:16px 20px 22px;}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:12.5px;font-weight:700;color:var(--weak);}
+  .field input,.field select{font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:4px;background:#fff;color:var(--ink);width:100%;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(1,118,211,.6);}
+  .submit{width:100%;background:var(--green);color:#fff;border:none;font-family:inherit;
+    font-size:16px;font-weight:700;padding:14px;border-radius:6px;cursor:pointer;margin-top:4px;
+    box-shadow:0 4px 12px rgba(46,132,74,.28);}
+  .submit:hover{background:var(--green-d);}
+  .submit:active{transform:translateY(1px);}
+  .hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;}
+  /* detail */
+  .detail-body{padding:16px 20px 22px;}
+  .d-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+  .d-amt{font-size:24px;font-weight:700;color:var(--navy);}
+  .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;background:#fafaf9;border:1px solid var(--line);
+    border-radius:8px;padding:14px 16px;margin-bottom:18px;}
+  .d-cell.full{grid-column:1 / -1;}
+  .d-grid .k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .d-grid .v{font-size:14px;color:var(--ink);font-weight:600;margin-top:2px;word-break:break-word;}
+  .d-h{font-size:12px;font-weight:700;color:var(--weak);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+  .timeline{list-style:none;padding:0;margin:0 0 16px;}
+  .timeline li{position:relative;padding:0 0 16px 22px;border-left:2px solid #e5e5e5;margin-left:5px;}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:2px;}
+  .timeline li::before{content:'';position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;
+    background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand);}
+  .tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;}
+  .tl-who{color:var(--brand-dark);}
+  .tl-text{font-size:13.5px;color:var(--ink);margin-top:3px;}
+  .add-note{display:flex;gap:8px;}
+  .add-note input{flex:1;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;}
+  .add-note input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(1,118,211,.6);}
+  .add-note button{background:var(--brand);color:#fff;border:none;font-family:inherit;font-weight:700;
+    padding:0 18px;border-radius:6px;cursor:pointer;}
+  .add-note button:hover{background:var(--brand-dark);}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+    background:var(--navy);color:#fff;padding:13px 20px;border-radius:8px;font-weight:700;font-size:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;transition:transform .3s ease;display:flex;align-items:center;gap:9px;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast .dot{width:9px;height:9px;border-radius:50%;background:#4bca81;}
+  @media(min-width:760px){
+    .metrics{grid-template-columns:repeat(4,1fr);}
+    .content{grid-template-columns:1.7fr 1fr;align-items:start;}
+    .cta{width:auto;padding:14px 26px;}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;}
+    .hero .cta{margin-top:0;}
+    .overlay{align-items:center;}
+    .modal{border-radius:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div class="login" id="login">
+  <div class="login-card">
+    <img class="login-logo" src="{!URLFOR($Resource.HFSLogo)}" alt="HFS Home Improvement Loans"/>
+    <h1>Contractor Partner Portal</h1>
+    <div class="tag">Sign in to submit and track homeowner referrals</div>
+    <div class="lf">
+      <label>Username</label>
+      <input id="lg-user" type="text" value="partner@apexpools.com"/>
+    </div>
+    <div class="lf">
+      <label>Password</label>
+      <input id="lg-pass" type="password" value="demo1234"/>
+    </div>
+    <button class="login-btn" onclick="HFS.login()">Log In</button>
+    <a class="login-link" href="javascript:void(0)" onclick="HFS.login()">Forgot Your Password?</a>
+    <div class="login-foot">Secured by Salesforce &#183; HFS Alternative Lending &#169; 2026</div>
+  </div>
+</div>
+
+<!-- ===================== PORTAL APP ===================== -->
+<div class="app" id="app">
+
+  <div class="topbar">
+    <img class="logo" src="{!URLFOR($Resource.HFSLogo)}" alt="HFS Home Improvement Loans"/>
+    <div class="acct-chip">
+      <span class="avatar">AP</span>
+      <span>Apex Pools &amp; Spas</span>
+      <button class="logout" onclick="HFS.logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="hero">
+      <div>
+        <div class="welcome">Welcome back, Apex Pools &amp; Spas</div>
+        <div class="subwelcome">Premier Referral Partner &#183; Member since 2023</div>
+      </div>
+      <button class="cta" onclick="HFS.openModal()"><span class="plus">+</span> Submit New Homeowner Referral</button>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">Active Referrals</div>
+        <div class="value" id="m-active">8</div>
+        <div class="foot">Projects currently in flight</div>
+      </div>
+      <div class="metric">
+        <div class="label">Funded This Month</div>
+        <div class="value green">$240,000</div>
+        <div class="foot">3 projects closed</div>
+      </div>
+      <div class="metric">
+        <div class="label">Avg Approval Time</div>
+        <div class="value">18 hrs</div>
+        <div class="foot">From submit to decision</div>
+      </div>
+      <div class="metric">
+        <div class="label">Conversion Rate</div>
+        <div class="value">31%</div>
+        <div class="foot">Your lead-to-funded rate</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Active Referral Pipeline</h2>
+          <span class="count" id="p-count">8 active</span>
+        </div>
+        <div class="reflist" id="reflist"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Quick Estimator</h2></div>
+        <div class="calc">
+          <div class="pay">
+            <div class="lbl">Est. Monthly Payment</div>
+            <div class="amt" id="calc-pay">$910</div>
+            <div class="per">per month</div>
+          </div>
+          <div class="row"><span>Project Cost</span><span class="v" id="calc-cost">$75,000</span></div>
+          <input type="range" id="calc-slider" min="10000" max="150000" step="1000" value="75000" oninput="HFS.calc()"/>
+          <div class="row" style="margin-top:8px;"><span>Interest Rate</span><span class="v">8.0% APR</span></div>
+          <div class="row"><span>Term</span><span class="v">10 years (120 mo)</span></div>
+          <div class="terms">Show homeowners affordable monthly payments on-site &#8212; sell on value, not cash price.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== INTAKE MODAL ===================== -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3>New Homeowner Referral</h3>
+        <p>Backyard intake &#183; triggers an instant soft-credit check</p>
+      </div>
+      <button class="x" onclick="HFS.closeModal()">&#215;</button>
+    </div>
+    <div class="form">
+      <div class="field full">
+        <label>Customer Full Name</label>
+        <input id="f-name" type="text" placeholder="Jane Homeowner"/>
+      </div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Email</label>
+          <input id="f-email" type="email" placeholder="jane@email.com"/>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input id="f-phone" type="tel" placeholder="(555) 123-4567"/>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Project Type</label>
+          <select id="f-project">
+            <option value="Pool">Pool</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Addition">Addition</option>
+            <option value="Landscaping">Landscaping</option>
+            <option value="Roof">Roof</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estimated Cost</label>
+          <input id="f-cost" type="text" inputmode="numeric" placeholder="$75,000"/>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Self-Reported Credit Score</label>
+        <select id="f-credit">
+          <option value="Excellent 720+">Excellent (720+)</option>
+          <option value="Good 660-719">Good (660 - 719)</option>
+          <option value="Fair 620-659">Fair (620 - 659)</option>
+          <option value="Poor &lt;620">Poor (below 620)</option>
+        </select>
+      </div>
+      <button class="submit" onclick="HFS.submit()">Submit Application</button>
+      <div class="hint">Instantly routed to a Loan Specialist &#183; homeowner gets an automated text</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="d-name">Referral</h3>
+        <p id="d-sub"></p>
+      </div>
+      <button class="x" onclick="HFS.closeDetail()">&#215;</button>
+    </div>
+    <div class="detail-body">
+      <div class="d-top">
+        <span class="badge" id="d-badge">Submitted</span>
+        <span class="d-amt" id="d-amt">$0</span>
+      </div>
+      <div class="d-grid">
+        <div class="d-cell"><div class="k">Project Type</div><div class="v" id="d-project">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Days Active</div><div class="v" id="d-days">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Email</div><div class="v" id="d-email">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Phone</div><div class="v" id="d-phone">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Credit Range</div><div class="v" id="d-credit">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Assigned Specialist</div><div class="v" id="d-lo">&#8212;</div></div>
+        <div class="d-cell full"><div class="k">Submitted</div><div class="v" id="d-date">&#8212;</div></div>
+      </div>
+      <div class="d-h">Notes &amp; Activity</div>
+      <ul class="timeline" id="d-notes"></ul>
+      <div class="add-note">
+        <input id="d-newnote" type="text" placeholder="Add a note for the Loan Specialist..."/>
+        <button onclick="HFS.addNote()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toast-msg">Referral submitted!</span></div>
+
+<script>
+/* <![CDATA[ */
+var HFS = (function(){
+  var STATUS = {
+    submitted:   {label:'Submitted',       cls:'b-submitted'},
+    prequal:     {label:'Pre-Qualified',   cls:'b-prequal'},
+    docreview:   {label:'Document Review', cls:'b-docreview'},
+    sentlender:  {label:'Sent to Lender',  cls:'b-sentlender'},
+    funded:      {label:'Funded',          cls:'b-funded'},
+    stalled:     {label:'Stalled',         cls:'b-stalled'}
+  };
+  var ICON = {Pool:'\uD83C\uDFCA',Kitchen:'\uD83C\uDF73',Addition:'\uD83C\uDFD7',Landscaping:'\uD83C\uDF33',Roof:'\uD83C\uDFE0'};
+  var FLOW = ['submitted','prequal','docreview','sentlender','funded'];
+  var MILESTONE = {
+    submitted:  'Referral received from Apex Pools &amp; Spas and auto-assigned to a Loan Specialist via Omni-Channel.',
+    prequal:    'Soft credit check passed &#8212; borrower pre-qualified. Automated text sent to homeowner.',
+    docreview:  'Loan Specialist collecting income documents from the borrower via SMS.',
+    sentlender: 'Application packaged and submitted to a direct credit union for underwriting.',
+    funded:     'Approved and funded. Disbursement scheduled to the contractor.'
+  };
+
+  var pipeline = [
+    {name:'Johnson Family',  project:'Pool',        amount:75000,  days:2,  status:'submitted',  email:'mjohnson@email.com',   phone:'(555) 214-9087', credit:'Good (660-719)',      lo:'M. Reyes',  date:'Jun 16, 2026, 4:12 PM', note:'Homeowner wants to start before July 4th. Eager to move fast.', extra:[]},
+    {name:'Patel Home',      project:'Kitchen',     amount:54000,  days:1,  status:'submitted',  email:'rpatel@email.com',     phone:'(555) 776-3321', credit:'Excellent (720+)',    lo:'J. Patel',  date:'Jun 17, 2026, 9:48 AM', note:'Prefers email contact during business hours.', extra:[]},
+    {name:'Maria Delgado',   project:'Kitchen',     amount:48000,  days:5,  status:'prequal',    email:'mdelgado@email.com',   phone:'(555) 902-1144', credit:'Good (660-719)',      lo:'M. Reyes',  date:'Jun 13, 2026, 1:30 PM', note:'Pre-qualified for up to $60K. Sent rate options.', extra:[]},
+    {name:'S. Kim',          project:'Pool',        amount:96000,  days:6,  status:'prequal',    email:'skim@email.com',       phone:'(555) 668-7720', credit:'Excellent (720+)',    lo:'S. Okafor', date:'Jun 12, 2026, 10:05 AM',note:'Strong profile. Likely multiple lender offers.', extra:[]},
+    {name:'The Becketts',    project:'Landscaping', amount:32000,  days:8,  status:'docreview',  email:'becketts@email.com',   phone:'(555) 333-0192', credit:'Fair (620-659)',      lo:'D. Chen',   date:'Jun 10, 2026, 3:22 PM', note:'Waiting on 2 most recent pay stubs.', extra:[]},
+    {name:'R. Chen',         project:'Addition',    amount:120000, days:11, status:'sentlender', email:'rchen@email.com',      phone:'(555) 410-5538', credit:'Good (660-719)',      lo:'M. Reyes',  date:'Jun 07, 2026, 11:15 AM',note:'Submitted to Lakeshore CU &#183; expecting decision within 24h.', extra:[]},
+    {name:'Gomez Residence', project:'Pool',        amount:88000,  days:3,  status:'funded',     email:'agomez@email.com',     phone:'(555) 829-6610', credit:'Excellent (720+)',    lo:'J. Patel',  date:'Jun 15, 2026, 8:40 AM', note:'Funded by Summit FCU. Great candidate for repeat referrals.', extra:[]},
+    {name:'T. Walsh',        project:'Roof',        amount:21000,  days:14, status:'stalled',    email:'twalsh@email.com',     phone:'(555) 247-8830', credit:'Poor (below 620)',    lo:'L. Brooks', date:'Jun 04, 2026, 2:05 PM', note:'No response after multiple attempts. Consider reassignment.', extra:[]}
+  ];
+
+  var current = -1;
+
+  function money(n){ return '$' + Number(n).toLocaleString('en-US'); }
+
+  function render(){
+    var html = '';
+    for(var i=0;i<pipeline.length;i++){
+      var r = pipeline[i];
+      var s = STATUS[r.status] || STATUS.submitted;
+      html += '<div class="ref" onclick="HFS.openDetail('+i+')">'
+        + '<div class="info"><div class="nm">'+r.name+'</div>'
+        + '<div class="meta">'+r.project+' &#183; '+r.days+(r.days===1?' day':' days')+' active</div></div>'
+        + '<div class="right"><div class="amt">'+money(r.amount)+'</div>'
+        + '<span class="badge '+s.cls+'">'+s.label+'</span></div>'
+        + '<span class="chev">&#8250;</span></div>';
+    }
+    document.getElementById('reflist').innerHTML = html;
+    var active = pipeline.filter(function(r){return r.status!=='funded';}).length;
+    document.getElementById('m-active').textContent = active;
+    document.getElementById('p-count').textContent = pipeline.length + ' active';
+  }
+
+  function buildNotes(r){
+    var notes = [];
+    if(r.status === 'stalled'){
+      notes.push({who:'System', tag:'Day 1', text:MILESTONE.submitted});
+      notes.push({who:r.lo+' (LO)', tag:'Day 1', text:'Left voicemail and sent an intro text to the borrower.'});
+      notes.push({who:r.lo+' (LO)', tag:'Day 5', text:'No response after 3 outreach attempts &#8212; flagged as stalled.'});
+    } else {
+      var idx = FLOW.indexOf(r.status);
+      for(var k=0;k<=idx;k++){
+        var st = FLOW[k];
+        notes.push({who: k===0?'System':(r.lo+' (LO)'), tag:'Day '+(k+1), text:MILESTONE[st]});
+      }
+    }
+    if(r.note){ notes.push({who:r.lo+' (LO)', tag:'Latest', text:r.note}); }
+    for(var e=0;e<r.extra.length;e++){ notes.push(r.extra[e]); }
+    return notes;
+  }
+
+  function renderNotes(r){
+    var notes = buildNotes(r);
+    var html = '';
+    for(var i=0;i<notes.length;i++){
+      var n = notes[i];
+      html += '<li><div class="tl-meta"><span class="tl-who">'+n.who+'</span> &#183; '+n.tag+'</div>'
+        + '<div class="tl-text">'+n.text+'</div></li>';
+    }
+    document.getElementById('d-notes').innerHTML = html;
+  }
+
+  function openDetail(i){
+    current = i;
+    var r = pipeline[i];
+    var s = STATUS[r.status] || STATUS.submitted;
+    document.getElementById('d-name').textContent = r.name;
+    document.getElementById('d-sub').innerHTML = r.project + ' Project &#183; Referred by Apex Pools &amp; Spas';
+    var badge = document.getElementById('d-badge');
+    badge.className = 'badge ' + s.cls;
+    badge.textContent = s.label;
+    document.getElementById('d-amt').textContent = money(r.amount);
+    document.getElementById('d-project').textContent = r.project;
+    document.getElementById('d-days').textContent = r.days + (r.days===1?' day':' days');
+    document.getElementById('d-email').textContent = r.email;
+    document.getElementById('d-phone').textContent = r.phone;
+    document.getElementById('d-credit').textContent = r.credit;
+    document.getElementById('d-lo').textContent = r.lo;
+    document.getElementById('d-date').textContent = r.date;
+    document.getElementById('d-newnote').value = '';
+    renderNotes(r);
+    document.getElementById('detail-overlay').classList.add('open');
+  }
+  function closeDetail(){ document.getElementById('detail-overlay').classList.remove('open'); }
+
+  function addNote(){
+    if(current < 0) return;
+    var inp = document.getElementById('d-newnote');
+    var txt = inp.value.trim();
+    if(!txt) return;
+    pipeline[current].extra.push({who:'You (Apex Pools &amp; Spas)', tag:'Just now', text:txt});
+    inp.value = '';
+    renderNotes(pipeline[current]);
+    toast('Note added to ' + pipeline[current].name.split(' ')[0] + "'s referral");
+  }
+
+  function login(){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').classList.add('show');
+    window.scrollTo(0,0);
+  }
+  function logout(){
+    document.getElementById('app').classList.remove('show');
+    document.getElementById('login').style.display='flex';
+  }
+
+  function openModal(){ document.getElementById('overlay').classList.add('open'); }
+  function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+
+  function parseCost(v){ return parseInt((v||'').replace(/[^0-9]/g,''),10) || 0; }
+
+  function submit(){
+    var name = document.getElementById('f-name').value.trim();
+    var cost = parseCost(document.getElementById('f-cost').value);
+    var project = document.getElementById('f-project').value;
+    var email = document.getElementById('f-email').value.trim() || '\u2014';
+    var phone = document.getElementById('f-phone').value.trim() || '\u2014';
+    var credit = document.getElementById('f-credit').value;
+    if(!name){ alert('Please enter the customer name.'); return; }
+    if(!cost){ cost = 50000; }
+    pipeline.unshift({name:name, project:project, amount:cost, days:0, status:'submitted',
+      email:email, phone:phone, credit:credit, lo:'Auto-assigning...', date:'Just now', note:'New referral &#8212; awaiting first touch from a Loan Specialist.', extra:[]});
+    render();
+    closeModal();
+    document.getElementById('f-name').value='';
+    document.getElementById('f-email').value='';
+    document.getElementById('f-phone').value='';
+    document.getElementById('f-cost').value='';
+    toast(name.split(' ')[0] + "'s referral submitted \u2192 routing to a Loan Specialist");
+  }
+
+  function toast(msg){
+    document.getElementById('toast-msg').innerHTML = msg;
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  function calc(){
+    var cost = parseInt(document.getElementById('calc-slider').value,10);
+    var r = 0.08/12, n = 120;
+    var m = cost * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+    document.getElementById('calc-cost').textContent = money(cost);
+    document.getElementById('calc-pay').textContent = money(Math.round(m));
+  }
+
+  document.getElementById('overlay').addEventListener('click', function(e){
+    if(e.target === this){ closeModal(); }
+  });
+  document.getElementById('detail-overlay').addEventListener('click', function(e){
+    if(e.target === this){ closeDetail(); }
+  });
+  document.getElementById('lg-pass').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ login(); }
+  });
+  document.getElementById('d-newnote').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ addNote(); }
+  });
+
+  render();
+  calc();
+
+  return {login:login, logout:logout, openModal:openModal, closeModal:closeModal, submit:submit, calc:calc,
+    openDetail:openDetail, closeDetail:closeDetail, addNote:addNote};
+})();
+/* ]]> */
+</script>
+</body>
+</apex:page>
